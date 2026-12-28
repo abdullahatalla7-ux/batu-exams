@@ -5,12 +5,11 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler
 
 GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
-GROQ_MODEL = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b").strip()
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 
 MAX_INPUT_CHARS = 8000
-
 MODE_PROMPTS = {
     "summarize": (
         "أنت مساعد مذاكرة جامعي ذكي. لخّص النص التالي في نقاط واضحة ومرتبة بالعربي "
