@@ -144,11 +144,10 @@ class handler(BaseHTTPRequestHandler):
                     "error": "لسه ما ضفتش GROQ_API_KEY أو GEMINI_API_KEY في Vercel Environment Variables.",
                 })
             else:
+                print("AI_ERR:", e)
                 self._send_json(502, {"ok": False, "error": "حصل ضغط مؤقت على محرك الذكاء الاصطناعي، جرّب تاني بعد ثواني."})
         except Exception:
             import traceback
             traceback.print_exc()
             self._send_json(500, {"ok": False, "error": "حصل خطأ غير متوقع، حاول تاني."})
-            else:
-                print("AI_ERR:", e)
-                self._send_json(502, {"ok": False, "error": "حصل ضغط مؤقت على محرك الذكاء الاصطناعي، جرّب تاني بعد ثواني."})
+            
