@@ -1,18 +1,35 @@
 {
-  "name": "سَنَد | منظّم الفاينال",
+  "id": "/",
+  "name": "سَنَد | منظّم الفاينال والملخصات",
   "short_name": "سَنَد",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#060a12",
-  "theme_color": "#060a12",
-  "dir": "rtl",
+  "description": "منصة جامعية لتنظيم جدول الامتحانات، مراجعة الملخصات وملفات الـ PDF، واختبارات ومساعد ذكي للتحضير للفاينال.",
   "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#11161d",
+  "theme_color": "#11161d",
+  "categories": ["education", "productivity"],
   "icons": [
     {
-      "src": "/1798536198435.jpg",
+      "src": "/1798545913068.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/1798545916569.png",
       "sizes": "512x512",
-      "type": "image/jpeg",
-      "purpose": "any maskable"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/1798545916569.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
