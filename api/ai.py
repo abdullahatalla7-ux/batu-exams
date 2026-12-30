@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler
@@ -9,7 +10,8 @@ GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-20b").strip()
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 
-MAX_INPUT_CHARS = 8000
+MAX_INPUT_CHARS = 9000
+
 MODE_PROMPTS = {
     "summarize": (
         "أنت مساعد مذاكرة جامعي ذكي. لخّص النص التالي في نقاط واضحة ومرتبة بالعربي "
@@ -24,6 +26,24 @@ MODE_PROMPTS = {
         "أنت مدرّب امتحانات جامعي. من النص التالي اعمل 5 أسئلة تدريبية متنوعة "
         "(اختيار من متعدد وصح/خطأ) مع الإجابة الصحيحة وشرح من سطر واحد في الآخر."
     ),
+    "quiz_json": (
+        "أنت مدرّب امتحانات جامعي. من النص أو اسم المادة التالي اعمل بالظبط 5 أسئلة اختيار من متعدد (4 اختيارات لكل سؤال). "
+        "أرجع JSON array فقط بدون أي كلام قبله أو بعده وبدون markdown fences، بهذا الشكل بالظبط:\n"
+        '[{"question":"نص السؤال؟","options":["أ","ب","ج","د"],"answer_index":0,"explanation":"شرح مختصر من سطر واحد"}]'
+    ),
+    "flashcards_json": (
+        "أنت مدرّب حفظ سريع ليلة الامتحان. من النص أو اسم المادة التالي اعمل بالظبط 8 فلاش كاردز مركّزة (سؤال/مصطلح على الوجه، وإجابة/تعريف قصير ومباشر على الظهر). "
+        "أرجع JSON array فقط بدون أي كلام قبله أو بعده وبدون markdown fences، بهذا الشكل بالظبط:\n"
+        '[{"front":"المصطلح أو السؤال","back":"الإجابة المختصرة والواضحة"}]'
+    ),
+    "mnemonic": (
+        "أنت خبير بصمجة ذكية وربط ذهني للطلاب المصريين. حوّل النص التالي لطريقة حفظ سريعة وممتعة "
+        "(اختصارات حروف، تشبيه من الحياة اليومية، جملة سهلة تتحفظ، أو قصة قصيرة). اكتب بالعامية المصرية الواضحة."
+    ),
+    "explain_simple": (
+        "اشرح النص أو المفهوم التالي ببساطة شديدة كأنك بتشرحه لصاحبك قبل الامتحان بنص ساعة، "
+        "واستخدم مثال واحد واقعي من الحياة اليومية لتثبيت الفكرة."
+    ),
     "ask": (
         "أنت مساعد مذاكرة جامعي ودود ومختصر. جاوب على سؤال الطالب بوضوح وبأسلوب سهل يفهمه بسرعة."
     ),
@@ -32,7 +52,7 @@ MODE_PROMPTS = {
 
 def _http_post_json(url, payload, headers=None, timeout=22):
     data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    req_headers = {"Content-Type": "application/json", "User-Agent": "BATU-Exams-Web/1.0"}
+    req_headers = {"Content-Type": "application/json", "User-Agent": "BATU-Exams-Web/2.0"}
     if headers:
         req_headers.update(headers)
     req = urllib.request.Request(url, data=data, headers=req_headers, method="POST")
@@ -40,7 +60,7 @@ def _http_post_json(url, payload, headers=None, timeout=22):
         return json.loads(resp.read().decode("utf-8"))
 
 
-def ask_groq(system_prompt, user_text):
+def ask_groq(system_prompt, user_text, max_tokens=1600):
     if not GROQ_KEY:
         return None
     url = "https://api.groq.com/openai/v1/chat/completions"
@@ -51,20 +71,20 @@ def ask_groq(system_prompt, user_text):
             {"role": "user", "content": user_text},
         ],
         "temperature": 0.4,
-        "max_tokens": 1200,
+        "max_tokens": max_tokens,
     }
     res = _http_post_json(url, payload, headers={"Authorization": f"Bearer {GROQ_KEY}"})
     return (res.get("choices") or [{}])[0].get("message", {}).get("content")
 
 
-def ask_gemini(system_prompt, user_text):
+def ask_gemini(system_prompt, user_text, max_tokens=1600):
     if not GEMINI_KEY:
         return None
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent?key={GEMINI_KEY}"
     payload = {
         "system_instruction": {"parts": [{"text": system_prompt}]},
         "contents": [{"parts": [{"text": user_text}]}],
-        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 1200},
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": max_tokens},
     }
     res = _http_post_json(url, payload)
     cands = res.get("candidates") or []
@@ -72,13 +92,35 @@ def ask_gemini(system_prompt, user_text):
     return "".join(p.get("text", "") for p in parts).strip() or None
 
 
+def _extract_json_array(raw_text):
+    if not raw_text:
+        return None
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw_text.strip(), flags=re.IGNORECASE | re.MULTILINE)
+    try:
+        parsed = json.loads(cleaned)
+        if isinstance(parsed, list):
+            return parsed
+    except Exception:
+        pass
+    m = re.search(r"\[\s*\{[\s\S]*\}\s*\]", cleaned)
+    if m:
+        try:
+            parsed = json.loads(m.group(0))
+            if isinstance(parsed, list):
+                return parsed
+        except Exception:
+            pass
+    return None
+
+
 def generate_answer(mode, text):
     sys_prompt = MODE_PROMPTS.get(mode, MODE_PROMPTS["ask"])
     errors = []
+    max_tok = 2000 if mode in ("quiz_json", "flashcards_json") else 1400
 
     if GROQ_KEY:
         try:
-            out = ask_groq(sys_prompt, text)
+            out = ask_groq(sys_prompt, text, max_tokens=max_tok)
             if out:
                 return out, "Groq"
         except Exception as e:
@@ -86,7 +128,7 @@ def generate_answer(mode, text):
 
     if GEMINI_KEY:
         try:
-            out = ask_gemini(sys_prompt, text)
+            out = ask_gemini(sys_prompt, text, max_tokens=max_tok)
             if out:
                 return out, "Gemini"
         except Exception as e:
@@ -114,9 +156,10 @@ class handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self._send_json(200, {
             "ok": True,
-            "service": "BATU Exams AI Helper",
+            "service": "Sanad AI Studio v4 (3TA)",
             "groq_ready": bool(GROQ_KEY),
             "gemini_ready": bool(GEMINI_KEY),
+            "modes": list(MODE_PROMPTS.keys()),
         })
 
     def do_POST(self):
@@ -135,7 +178,12 @@ class handler(BaseHTTPRequestHandler):
                 text = text[:MAX_INPUT_CHARS]
 
             answer, provider = generate_answer(mode, text)
-            self._send_json(200, {"ok": True, "answer": answer, "provider": provider})
+            resp = {"ok": True, "answer": answer, "provider": provider}
+            if mode in ("quiz_json", "flashcards_json"):
+                parsed = _extract_json_array(answer)
+                if parsed is not None:
+                    resp["items"] = parsed
+            self._send_json(200, resp)
         except RuntimeError as e:
             if str(e) == "NO_KEYS_CONFIGURED":
                 self._send_json(503, {
@@ -143,10 +191,8 @@ class handler(BaseHTTPRequestHandler):
                     "error": "لسه ما ضفتش GROQ_API_KEY أو GEMINI_API_KEY في Vercel Environment Variables.",
                 })
             else:
-                print("AI_ERR:", e)
                 self._send_json(502, {"ok": False, "error": "حصل ضغط مؤقت على محرك الذكاء الاصطناعي، جرّب تاني بعد ثواني."})
         except Exception:
             import traceback
             traceback.print_exc()
             self._send_json(500, {"ok": False, "error": "حصل خطأ غير متوقع، حاول تاني."})
-            
