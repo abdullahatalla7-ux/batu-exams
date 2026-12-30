@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سَنَد | منظّم الفاينال · ملخصات · مساعد AI</title>
+  <title>سَنَد v4 | Built by 3TA · منظّم الفاينال ومساعد AI</title>
   <meta name="theme-color" content="#11161d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -129,6 +129,48 @@
     .ring-progress {
       transition: stroke-dashoffset 0.6s ease;
     }
+  
+    /* === SANAD v4.0 by 3TA === */
+    :root { --s4-accent: #10b981; --s4-accent2: #06b6d4; --s4-glow: rgba(16,185,129,0.22); }
+    body[data-theme="violet"] { --s4-accent: #a855f7; --s4-accent2: #ec4899; --s4-glow: rgba(168,85,247,0.24); }
+    body[data-theme="cyan"]   { --s4-accent: #06b6d4; --s4-accent2: #3b82f6; --s4-glow: rgba(6,182,212,0.24); }
+    body[data-theme="amber"]  { --s4-accent: #f59e0b; --s4-accent2: #fb7185; --s4-glow: rgba(245,158,11,0.24); }
+    .s4-accent-btn { background: linear-gradient(135deg, var(--s4-accent), var(--s4-accent2)); color: #020617; }
+    .s4-ring { box-shadow: 0 0 0 1px var(--s4-glow), 0 12px 32px var(--s4-glow); }
+    .s4-theme-dot { width: 18px; height: 18px; border-radius: 999px; cursor: pointer; border: 2px solid rgba(255,255,255,0.25); transition: transform .15s; }
+    .s4-theme-dot:hover, .s4-theme-dot.active { transform: scale(1.22); border-color: #fff; }
+    /* 3D Flashcard */
+    .fc-scene { perspective: 1200px; }
+    .fc-card { position: relative; width: 100%; min-height: 190px; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.22,1,.36,1); cursor: pointer; }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.4rem; border-radius: 1.25rem; }
+    .fc-back { transform: rotateY(180deg); }
+    /* Breathing circle */
+    .s4-breath-circle { width: 130px; height: 130px; border-radius: 999px; background: radial-gradient(circle, var(--s4-accent), transparent 70%); border: 2px solid var(--s4-accent); display: flex; align-items: center; justify-content: center; transition: transform 4s ease-in-out; }
+    .s4-breath-circle.inhale { transform: scale(1.38); }
+    .s4-breath-circle.hold   { transform: scale(1.38); }
+    .s4-breath-circle.exhale { transform: scale(0.82); }
+    /* Heatmap */
+    .s4-hm-cell { width: 100%; aspect-ratio: 1; border-radius: 6px; background: rgba(148,163,184,0.12); border: 1px solid rgba(148,163,184,0.12); transition: transform .15s; }
+    .s4-hm-cell:hover { transform: scale(1.12); }
+    .s4-hm-1 { background: rgba(16,185,129,0.28); border-color: rgba(16,185,129,0.4); }
+    .s4-hm-2 { background: rgba(16,185,129,0.52); border-color: rgba(16,185,129,0.65); }
+    .s4-hm-3 { background: rgba(16,185,129,0.82); border-color: rgba(52,211,153,0.9); }
+    /* Print cheat sheet */
+    @media print {
+      body * { visibility: hidden !important; }
+      #s4PrintArea, #s4PrintArea * { visibility: visible !important; }
+      #s4PrintArea { position: fixed; inset: 0; background: #fff !important; color: #0f172a !important; padding: 24px !important; }
+    }
+    /* Offline bar */
+    #s4OfflineBar { position: fixed; top: 0; left: 0; right: 0; z-index: 90; }
+    /* Subtle card lift */
+    .s4-chip { background: rgba(15,23,42,0.82); border: 1px solid rgba(148,163,184,0.22); }
+    .s4-quiz-opt { transition: all .15s ease; }
+    .s4-quiz-opt:hover:not(:disabled) { border-color: var(--s4-accent); background: rgba(16,185,129,0.1); }
+    .s4-quiz-opt.correct { background: rgba(16,185,129,0.22) !important; border-color: #10b981 !important; color: #d1fae5 !important; }
+    .s4-quiz-opt.wrong   { background: rgba(244,63,94,0.22) !important; border-color: #f43f5e !important; color: #ffe4e6 !important; }
+
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen overflow-x-hidden pb-16">
@@ -164,6 +206,63 @@
     </div>
   </header>
 
+    <!-- SANAD v4.0 HUD: XP, Streak, Theme Switcher, Night-Before Focus, Cmd+K -->
+    <div id="s4OfflineBar" class="hidden bg-amber-500 text-slate-950 text-center text-xs font-extrabold py-1.5 shadow-md">
+      أنت أوفلاين دلوقتي — المذاكرة والمهام والملفات المحفوظة شغالة معاك عادي ✈️
+    </div>
+
+    <section id="s4Hud" class="rounded-2xl border border-slate-700/60 bg-slate-900/75 backdrop-blur-md px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-[200px]">
+        <div class="w-9 h-9 rounded-xl s4-accent-btn flex items-center justify-center font-black text-sm shadow-md">⚡</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="s4LevelLabel" class="text-xs font-extrabold text-slate-100">مستوى 1 · بداية قوية</span>
+            <span id="s4StreakBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200">🔥 1 يوم</span>
+          </div>
+          <div class="w-40 sm:w-48 h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1.5">
+            <div id="s4XpBar" class="h-full s4-accent-btn transition-all duration-300" style="width:12%"></div>
+          </div>
+        </div>
+        <span id="s4XpText" class="text-[11px] font-bold text-slate-400 whitespace-nowrap">0 XP</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950/70 border border-slate-800" title="لون الثيم">
+          <button type="button" class="s4-theme-dot active" data-s4-theme="emerald" style="background:#10b981" aria-label="إميرالد"></button>
+          <button type="button" class="s4-theme-dot" data-s4-theme="violet" style="background:#a855f7" aria-label="بنفسجي"></button>
+          <button type="button" class="s4-theme-dot" data-s4-theme="cyan" style="background:#06b6d4" aria-label="سماوي"></button>
+          <button type="button" class="s4-theme-dot" data-s4-theme="amber" style="background:#f59e0b" aria-label="كهرماني"></button>
+        </div>
+        <button id="s4OpenCmd" type="button" class="px-3 py-1.5 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition">
+          ⌘ بحث سريع
+        </button>
+        <button id="s4OpenBreath" type="button" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/35 text-xs font-bold text-indigo-200 transition">
+          🌬️ هدوء
+        </button>
+        <button id="s4ShareBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-xs font-bold text-emerald-200 transition">
+          📤 شارك إنجازي
+        </button>
+      </div>
+    </section>
+
+    <!-- Night-Before Focus Banner (dynamic next exam) -->
+    <section id="s4FocusBanner" class="rounded-2xl border border-rose-400/30 bg-gradient-to-l from-rose-950/45 via-slate-900/90 to-slate-900/90 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="space-y-0.5">
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-rose-300">
+          <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+          <span>وضع ليلة الامتحان</span>
+        </div>
+        <div id="s4FocusTitle" class="text-sm sm:text-base font-extrabold text-slate-100">جاري تحميل الامتحان القادم...</div>
+        <div id="s4FocusMeta" class="text-[11px] text-slate-400">ركز على المادة الجاية وخلّصها قبل الباقي</div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="s4FocusQuiz" type="button" class="px-3 py-1.5 rounded-xl s4-accent-btn font-extrabold text-xs hover:opacity-95 transition">🧠 كويز عليها</button>
+        <button id="s4FocusCards" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-xs text-slate-100 transition">🃏 فلاش كاردز</button>
+        <button id="s4FocusSheet" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 font-bold text-xs text-amber-200 transition">📄 ورقة البصمجة</button>
+      </div>
+    </section>
+
+
   <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
 
     <!-- Luxury Creator Signature & Telegram Contact -->
@@ -172,11 +271,11 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-emerald-400 to-cyan-400 p-[1.5px] shrink-0 shadow-md shadow-emerald-500/20">
-            <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center font-extrabold text-sm text-amber-300" dir="ltr">AA</div>
+            <div class="w-full h-full rounded-[10px] bg-slate-950 flex items-center justify-center font-extrabold text-[11px] tracking-wider text-amber-300" dir="ltr">3TA</div>
           </div>
           <div>
             <div class="text-[10px] font-bold tracking-wide text-slate-400">بإشراف وتطوير</div>
-            <div class="text-base sm:text-lg font-extrabold leading-tight bg-gradient-to-l from-amber-200 via-emerald-200 to-cyan-200 bg-clip-text text-transparent" dir="ltr">Abdallah Attallah</div>
+            <div class="text-base sm:text-lg font-extrabold leading-tight bg-gradient-to-l from-amber-200 via-emerald-200 to-cyan-200 bg-clip-text text-transparent" dir="ltr">Abdallah Attallah <span class="text-[11px] font-bold text-amber-300/90 align-middle">· 3TA</span></div>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -242,10 +341,35 @@
       <button type="button" data-tab="timer" class="tab-btn py-3 sm:py-3.5 px-2 rounded-2xl text-sm sm:text-[15px] font-extrabold transition">
         ⏱ المؤقّت
       </button>
+          <button type="button" data-tab="tools" class="tab-btn py-3 sm:py-3.5 px-2 rounded-2xl text-sm sm:text-[15px] font-bold bg-slate-900/70 text-slate-300 border border-slate-700/80 hover:border-amber-400/50 transition">
+        🎯 أدوات + GPA
+      </button>
     </nav>
 
     <!-- TAB 1: Pomodoro Timer -->
     <section id="tab-timer" class="tab-panel space-y-5">
+
+      <div class="glass rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-100">🎧 أصوات التركيز الهادئة (بدون إنترنت)</h3>
+            <p class="text-[11px] text-slate-400">تشتغل معاك مباشرة داخل المتصفح لتفصلك عن الدوشة.</p>
+          </div>
+          <button id="s4SoundStopAll" type="button" class="text-[11px] font-bold px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">⏹ إيقاف الكل</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button type="button" data-sound="brown" class="s4-sound-btn p-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-xs font-bold text-slate-200 hover:border-emerald-400/50 transition">🌊 أمواج هادئة</button>
+          <button type="button" data-sound="rain" class="s4-sound-btn p-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-xs font-bold text-slate-200 hover:border-cyan-400/50 transition">🌧️ صوت مطر</button>
+          <button type="button" data-sound="white" class="s4-sound-btn p-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-xs font-bold text-slate-200 hover:border-slate-400/50 transition">☁️ ضوضاء بيضاء</button>
+          <button type="button" data-sound="drone" class="s4-sound-btn p-3 rounded-2xl bg-slate-900/90 border border-slate-700 text-xs font-bold text-slate-200 hover:border-purple-400/50 transition">🎵 تردد تركيز</button>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-[11px] text-slate-400 font-bold">مستوى الصوت</span>
+          <input id="s4SoundVol" type="range" min="0" max="100" value="35" class="flex-1 accent-emerald-400" />
+          <span id="s4SoundVolVal" class="text-[11px] font-bold text-emerald-300 w-9 text-left">35%</span>
+        </div>
+      </div>
+
       <div class="glass rounded-3xl p-6 sm:p-8 flex flex-col items-center gap-6 text-center">
         <!-- Mode Buttons -->
         <div class="flex flex-wrap justify-center gap-2">
@@ -341,6 +465,17 @@
 
     <!-- TAB 3: Exam Countdown -->
     <section id="tab-exams" class="tab-panel hidden space-y-5">
+
+      <div class="rounded-2xl bg-slate-900/80 border border-slate-700/70 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-200">
+            <input id="s4HidePastExams" type="checkbox" class="rounded accent-emerald-400 w-4 h-4" checked />
+            <span>أرشفة وإخفاء الامتحانات اللي خلصت تلقائياً</span>
+          </label>
+        </div>
+        <span id="s4ArchiveCount" class="text-[11px] font-bold text-amber-300"></span>
+      </div>
+
       <div class="glass rounded-3xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-lg font-extrabold text-slate-100">العدّاد التنازلي للامتحانات</h2>
@@ -464,6 +599,10 @@
           <button type="button" data-ai-mode="important" class="ai-mode-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500 transition">⭐ المهم للامتحان</button>
           <button type="button" data-ai-mode="quiz" class="ai-mode-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500 transition">🧠 كويز 5 أسئلة</button>
           <button type="button" data-ai-mode="ask" class="ai-mode-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500 transition">❓ اسأل سؤال</button>
+          <button type="button" data-ai-mode="mnemonic" class="ai-mode-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500 transition">🎯 بصمجة سريعة</button>
+          <button type="button" data-ai-mode="explain_simple" class="ai-mode-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500 transition">💡 شرح مبسّط</button>
+          <button type="button" data-ai-mode="quiz_json" class="ai-mode-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-200 border border-amber-400/40 hover:border-amber-300 transition">🎮 كويز تفاعلي</button>
+          <button type="button" data-ai-mode="flashcards_json" class="ai-mode-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-purple-500/15 text-purple-200 border border-purple-400/40 hover:border-purple-300 transition">🃏 فلاش كاردز 3D</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -493,10 +632,137 @@
         </div>
 
         <div id="aiErrorBox" class="hidden rounded-2xl bg-rose-500/10 border border-rose-400/30 p-3.5 text-xs text-rose-200"></div>
+        <!-- Interactive MCQ Quiz Container -->
+        <div id="s4QuizWrap" class="hidden rounded-2xl bg-slate-900/95 border border-amber-400/30 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-sm font-extrabold text-amber-200">🎮 كويز تفاعلي (تصحيح فوري)</div>
+            <div class="flex items-center gap-2">
+              <span id="s4QuizScore" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-200 border border-emerald-400/30">0 / 0</span>
+              <button id="s4QuizReset" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">↺ إعادة</button>
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div id="s4QuizBar" class="h-full s4-accent-btn transition-all" style="width:0%"></div></div>
+          <div id="s4QuizList" class="space-y-4"></div>
+        </div>
+
+        <!-- 3D Flip Flashcards Container -->
+        <div id="s4FcWrap" class="hidden rounded-2xl bg-slate-900/95 border border-purple-400/30 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-sm font-extrabold text-purple-200">🃏 كروت الحفظ (اضغط على الكارت لقلبه)</div>
+            <span id="s4FcCounter" class="text-xs font-bold text-slate-300">1 / 1</span>
+          </div>
+          <div class="fc-scene">
+            <div id="s4FcCard" class="fc-card">
+              <div class="fc-face bg-gradient-to-br from-slate-800 to-slate-900 border border-purple-400/40">
+                <div class="text-[10px] font-bold text-purple-300 mb-2">السؤال / المصطلح</div>
+                <div id="s4FcFront" dir="auto" class="text-base sm:text-lg font-extrabold text-slate-100 leading-relaxed"></div>
+              </div>
+              <div class="fc-face fc-back bg-gradient-to-br from-emerald-950/90 to-slate-900 border border-emerald-400/50">
+                <div class="text-[10px] font-bold text-emerald-300 mb-2">الإجابة</div>
+                <div id="s4FcBack" dir="auto" class="text-sm sm:text-base font-bold text-emerald-100 leading-relaxed"></div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <button id="s4FcPrev" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">→ السابق</button>
+            <button id="s4FcFlipBtn" type="button" class="px-4 py-2 rounded-xl bg-purple-500/20 border border-purple-400/40 text-xs font-bold text-purple-200">🔄 اقلب الكارت</button>
+            <button id="s4FcNext" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">التالي ←</button>
+          </div>
+        </div>
+
+        <!-- Saved AI History -->
+        <div id="s4AiHistoryWrap" class="rounded-2xl bg-slate-950/60 border border-slate-800 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-300">🕘 سجل آخر نتائجك (محفوظ على جهازك)</span>
+            <button id="s4ClearHist" type="button" class="text-[11px] font-bold text-slate-500 hover:text-rose-300">مسح السجل</button>
+          </div>
+          <div id="s4AiHistoryList" class="flex flex-wrap gap-1.5 text-[11px] text-slate-400">لسه مفيش سجل محفوظ.</div>
+        </div>
+
       </div>
     </section>
 
     <!-- TAB 6: PDF Summaries & Cheatsheets Library -->
+    
+    <!-- TAB 7: SANAD v4.0 Super Tools (GPA, Target Grade, Heatmap, Cheat Sheet, Exam Day Checklist) -->
+    <section id="tab-tools" class="tab-panel hidden space-y-5">
+      <!-- 1. Final Score Needed Calculator -->
+      <div class="glass rounded-3xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-100">🎯 محتاج تجيب كام في الفاينال؟</h2>
+          <p class="text-xs text-slate-400 mt-0.5">دخّل درجاتك الحالية في أعمال السنة / الميدتيرم / العملي، وهحسبلك المطلوب في الفاينال لكل تقدير.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="text-[11px] font-bold text-slate-300">درجتك الحالية (قبل الفاينال)</label>
+            <input id="s4CurScore" type="number" min="0" max="100" value="32" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-slate-100" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-300">درجة الفاينال الكلية</label>
+            <input id="s4FinalMax" type="number" min="1" max="100" value="60" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-slate-100" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-300">مجموع المادة الكلي</label>
+            <input id="s4TotalMax" type="number" min="1" max="200" value="100" class="w-full mt-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-slate-100" />
+          </div>
+        </div>
+        <div id="s4TargetGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+      </div>
+
+      <!-- 2. Full Semester GPA Calculator -->
+      <div class="glass rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-100">📊 حاسبة المعدل التراكمي (GPA من 4.0)</h2>
+            <p class="text-xs text-slate-400">ضيف مواد الترم واحسب معدلك وتقديرك فوراً — محفوظة تلقائياً على جهازك.</p>
+          </div>
+          <div class="px-4 py-2 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 text-center">
+            <div class="text-[10px] font-bold text-emerald-300">المعدل المتوقع</div>
+            <div id="s4GpaOut" class="text-xl font-black text-emerald-200">0.00</div>
+          </div>
+        </div>
+        <div id="s4GpaRows" class="space-y-2"></div>
+        <div class="flex flex-wrap gap-2">
+          <button id="s4AddGpaRow" type="button" class="px-4 py-2 rounded-xl s4-accent-btn text-xs font-extrabold">+ إضافة مادة</button>
+          <button id="s4LoadGpaFromExams" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200">⚡ استيراد من جدولي</button>
+        </div>
+      </div>
+
+      <!-- 3. 14-Day Study Consistency Heatmap -->
+      <div class="glass rounded-3xl p-5 sm:p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-100">📅 خريطة التزامك (آخر 14 يوم)</h2>
+            <p class="text-[11px] text-slate-400">كل ما تخلّص مهمة أو بومودورو أو كويز المربع بينوّر أكتر.</p>
+          </div>
+          <span id="s4HmTotal" class="text-xs font-extrabold text-emerald-300">0 نشاط</span>
+        </div>
+        <div id="s4HeatmapGrid" class="grid grid-cols-7 sm:grid-cols-14 gap-2"></div>
+      </div>
+
+      <!-- 4. Printable Cheat Sheet ("ورقة البصمجة") -->
+      <div class="glass rounded-3xl p-5 sm:p-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-100">📄 ورقة البصمجة الشخصية (قابلة للطباعة PDF)</h2>
+            <p class="text-[11px] text-slate-400">اكتب أهم القوانين والتعريفات واطبعها A4 نظيفة في ضغطة واحدة.</p>
+          </div>
+          <button id="s4PrintSheetBtn" type="button" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-xs font-extrabold text-amber-200">🖨️ طباعة / حفظ PDF</button>
+        </div>
+        <input id="s4SheetTitle" type="text" placeholder="اسم المادة (مثلاً: ريادة الأعمال)" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-slate-100" />
+        <textarea id="s4SheetBody" rows="6" dir="auto" placeholder="اكتب هنا النقط المهمة، الاختصارات، التعريفات اللي بتنساها..." class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-sm text-slate-100 leading-relaxed"></textarea>
+      </div>
+
+      <!-- 5. Exam Hall Day-Of Checklist -->
+      <div class="glass rounded-3xl p-5 sm:p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-slate-100">🎒 قائمة صباح الامتحان (قبل ما تنزل)</h2>
+          <button id="s4ResetHall" type="button" class="text-[11px] font-bold text-slate-400 hover:text-emerald-300">إعادة ضبط</button>
+        </div>
+        <div id="s4HallList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+    </section>
+
     <section id="tab-library" class="tab-panel hidden space-y-5">
       <div class="glass rounded-3xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2562,5 +2828,651 @@
       paint();
     })();
   </script>
+
+    <!-- Command Palette (Ctrl+K) -->
+    <div id="s4CmdModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-start justify-center pt-20 px-4">
+      <div class="w-full max-w-lg rounded-3xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden">
+        <div class="p-3 border-b border-slate-800 flex items-center gap-2">
+          <span class="text-slate-400">🔍</span>
+          <input id="s4CmdInput" type="text" placeholder="ابحث عن مادة، PDF، أو أداة..." class="flex-1 bg-transparent text-sm text-slate-100 focus:outline-none" />
+          <button id="s4CmdClose" type="button" class="text-xs font-bold text-slate-400 px-2 py-1 rounded-lg hover:bg-slate-800">Esc</button>
+        </div>
+        <div id="s4CmdResults" class="max-h-72 overflow-y-auto p-2 space-y-1"></div>
+      </div>
+    </div>
+
+    <!-- Breathing 4-7-8 Modal -->
+    <div id="s4BreathModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+      <div class="w-full max-w-sm rounded-3xl bg-slate-900 border border-indigo-400/35 p-6 text-center space-y-5 shadow-2xl">
+        <h3 class="text-lg font-extrabold text-slate-100">🌬️ تمرين هدوء قبل الامتحان (4-7-8)</h3>
+        <div class="h-44 flex items-center justify-center">
+          <div id="s4BreathCircle" class="s4-breath-circle">
+            <span id="s4BreathLabel" class="text-sm font-extrabold text-slate-100">جاهز؟</span>
+          </div>
+        </div>
+        <p id="s4BreathHint" class="text-xs text-slate-400">شهيق 4 ثواني ← كتم 7 ← زفير 8. دقيقة واحدة تقلل التوتر جداً.</p>
+        <div class="flex justify-center gap-2">
+          <button id="s4BreathToggle" type="button" class="px-5 py-2 rounded-xl s4-accent-btn font-extrabold text-xs">▶ ابدأ</button>
+          <button id="s4BreathClose" type="button" class="px-5 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">إغلاق</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden Print Target -->
+    <div id="s4PrintArea" class="hidden"></div>
+
+
+  <script>
+  (function () {
+    'use strict';
+
+    // === STORAGE HELPERS ===
+    const S4_KEYS = {
+      xp: 'sanad_v4_xp',
+      streak: 'sanad_v4_streak',
+      theme: 'sanad_v4_theme',
+      heatmap: 'sanad_v4_heatmap',
+      aiHist: 'sanad_v4_ai_hist',
+      gpa: 'sanad_v4_gpa_courses',
+      sheetTitle: 'sanad_v4_sheet_title',
+      sheetBody: 'sanad_v4_sheet_body',
+      hall: 'sanad_v4_hall_checks',
+      readiness: 'sanad_v4_readiness',
+      hidePast: 'sanad_v4_hide_past',
+    };
+    const loadJ = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+    const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+
+    // === 1. THEME SWITCHER ===
+    const savedTheme = localStorage.getItem(S4_KEYS.theme) || 'emerald';
+    function applyTheme(t) {
+      document.body.setAttribute('data-theme', t);
+      localStorage.setItem(S4_KEYS.theme, t);
+      document.querySelectorAll('.s4-theme-dot').forEach(b => b.classList.toggle('active', b.dataset.s4Theme === t));
+    }
+    applyTheme(savedTheme);
+    document.querySelectorAll('.s4-theme-dot').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.s4Theme)));
+
+    // === 2. OFFLINE BAR ===
+    const offBar = document.getElementById('s4OfflineBar');
+    const syncOnline = () => { if (offBar) offBar.classList.toggle('hidden', navigator.onLine); };
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    syncOnline();
+
+    // === 3. XP, STREAK & HEATMAP ===
+    const LEVELS = [
+      { min: 0, name: 'بداية قوية' },
+      { min: 50, name: 'طالب مجتهد' },
+      { min: 150, name: 'بطل المراجعة' },
+      { min: 300, name: 'دكتور المستقبل' },
+      { min: 550, name: 'أسطورة الفاينال' },
+    ];
+    function touchStreak() {
+      const st = loadJ(S4_KEYS.streak, { count: 1, last: todayKey() });
+      const t = todayKey();
+      if (st.last !== t) {
+        const diff = (new Date(t) - new Date(st.last)) / 86400000;
+        st.count = diff <= 1.5 ? st.count + 1 : 1;
+        st.last = t;
+        saveJ(S4_KEYS.streak, st);
+      }
+      return st.count;
+    }
+    function renderHud() {
+      const xp = parseInt(localStorage.getItem(S4_KEYS.xp) || '0', 10) || 0;
+      const streak = touchStreak();
+      let lvlIdx = 0;
+      for (let i = 0; i < LEVELS.length; i++) if (xp >= LEVELS[i].min) lvlIdx = i;
+      const curMin = LEVELS[lvlIdx].min;
+      const nextMin = (LEVELS[lvlIdx + 1] && LEVELS[lvlIdx + 1].min) || curMin + 200;
+      const pct = Math.min(100, Math.round(((xp - curMin) / Math.max(1, nextMin - curMin)) * 100));
+      const elLvl = document.getElementById('s4LevelLabel');
+      const elStr = document.getElementById('s4StreakBadge');
+      const elBar = document.getElementById('s4XpBar');
+      const elXp = document.getElementById('s4XpText');
+      if (elLvl) elLvl.textContent = `مستوى ${lvlIdx + 1} · ${LEVELS[lvlIdx].name}`;
+      if (elStr) elStr.textContent = `🔥 ${streak} يوم`;
+      if (elBar) elBar.style.width = `${Math.max(8, pct)}%`;
+      if (elXp) elXp.textContent = `${xp} XP`;
+    }
+    function addXp(amount, reason) {
+      const xp = (parseInt(localStorage.getItem(S4_KEYS.xp) || '0', 10) || 0) + amount;
+      localStorage.setItem(S4_KEYS.xp, String(xp));
+      const hm = loadJ(S4_KEYS.heatmap, {});
+      hm[todayKey()] = (hm[todayKey()] || 0) + 1;
+      saveJ(S4_KEYS.heatmap, hm);
+      renderHud();
+      renderHeatmap();
+      if (reason && typeof showToast === 'function') showToast(`+${amount} XP — ${reason}`);
+    }
+    window.sanadAddXp = addXp;
+
+    function renderHeatmap() {
+      const grid = document.getElementById('s4HeatmapGrid');
+      const totalEl = document.getElementById('s4HmTotal');
+      if (!grid) return;
+      const hm = loadJ(S4_KEYS.heatmap, {});
+      let html = '', sum = 0;
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const k = d.toISOString().slice(0, 10);
+        const c = hm[k] || 0;
+        sum += c;
+        const cls = c >= 5 ? 's4-hm-3' : c >= 3 ? 's4-hm-2' : c >= 1 ? 's4-hm-1' : '';
+        html += `<div class="s4-hm-cell ${cls}" title="${k}: ${c} نشاط"></div>`;
+      }
+      grid.innerHTML = html;
+      if (totalEl) totalEl.textContent = `${sum} نشاط`;
+    }
+
+    // Hook task checkboxes for XP
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.type === 'checkbox' && e.target.checked && e.target.closest('#tab-tasks')) {
+        addXp(10, 'خلّصت مهمة!');
+      }
+    });
+
+    // === 4. JUMP TO TAB HELPER ===
+    function jumpTab(tab) {
+      const b = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+      if (b) b.click();
+    }
+
+    // === 5. NIGHT-BEFORE FOCUS BANNER + AUTO-ARCHIVE PAST EXAMS ===
+    function getSafeExams() {
+      try { return Array.isArray(window.exams) ? window.exams : (typeof exams !== 'undefined' ? exams : []); }
+      catch { return []; }
+    }
+    function updateFocusAndArchive() {
+      const list = getSafeExams();
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const upcoming = list
+        .map(e => ({ ...e, _d: new Date(e.date + 'T00:00:00') }))
+        .filter(e => !isNaN(e._d) && e._d >= now)
+        .sort((a, b) => a._d - b._d);
+      const pastCount = Math.max(0, list.length - upcoming.length);
+      const archEl = document.getElementById('s4ArchiveCount');
+      if (archEl) archEl.textContent = pastCount ? `${pastCount} امتحان انتهى` : 'كل الامتحانات قادمة';
+
+      const next = upcoming[0];
+      const titleEl = document.getElementById('s4FocusTitle');
+      const metaEl = document.getElementById('s4FocusMeta');
+      if (next && titleEl && metaEl) {
+        const days = Math.round((next._d - now) / 86400000);
+        titleEl.textContent = next.name || next.title || 'الامتحان القادم';
+        metaEl.textContent = days === 0 ? '⚡ امتحانك النهارده — بالتوفيق!' : `متبقي ${days} يوم · ${next.date}`;
+        window._s4NextSubject = next.name || next.title || '';
+      } else if (titleEl && metaEl) {
+        titleEl.textContent = '🎉 مبروك! خلّصت كل الامتحانات المسجّلة';
+        metaEl.textContent = 'ضيف جدولك الجديد من تبويب الامتحانات.';
+      }
+
+      // Apply visual archive filter on exam cards
+      const hideCb = document.getElementById('s4HidePastExams');
+      const hidePast = hideCb ? hideCb.checked : true;
+      document.querySelectorAll('#examsGrid > *').forEach(card => {
+        const txt = card.textContent || '';
+        const isPast = txt.includes('انتهى') || txt.includes('خلص');
+        card.style.display = (hidePast && isPast) ? 'none' : '';
+      });
+    }
+    const hideCb = document.getElementById('s4HidePastExams');
+    if (hideCb) {
+      const sv = localStorage.getItem(S4_KEYS.hidePast);
+      if (sv !== null) hideCb.checked = sv === '1';
+      hideCb.addEventListener('change', () => {
+        localStorage.setItem(S4_KEYS.hidePast, hideCb.checked ? '1' : '0');
+        updateFocusAndArchive();
+      });
+    }
+
+    function sendSubjectToAI(mode, subjectText) {
+      jumpTab('ai');
+      const inp = document.getElementById('aiInput');
+      if (inp && subjectText) {
+        inp.value = subjectText;
+        inp.dispatchEvent(new Event('input'));
+      }
+      const modeBtn = document.querySelector(`.ai-mode-btn[data-ai-mode="${mode}"]`);
+      if (modeBtn) modeBtn.click();
+    }
+    document.getElementById('s4FocusQuiz')?.addEventListener('click', () => {
+      sendSubjectToAI('quiz_json', `اعمل كويز تفاعلي سريع لمراجعة أهم نقط مادة: ${window._s4NextSubject || 'الامتحان القادم'}`);
+    });
+    document.getElementById('s4FocusCards')?.addEventListener('click', () => {
+      sendSubjectToAI('flashcards_json', `اعمل فلاش كاردز مركزة لليلة امتحان مادة: ${window._s4NextSubject || 'الامتحان القادم'}`);
+    });
+    document.getElementById('s4FocusSheet')?.addEventListener('click', () => {
+      jumpTab('tools');
+      const st = document.getElementById('s4SheetTitle');
+      if (st && !st.value && window._s4NextSubject) st.value = window._s4NextSubject;
+      st?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+
+    // === 6. 1-TAP AI BUTTONS ON EVERY LIBRARY PDF CARD ===
+    function enhanceLibraryCards() {
+      document.querySelectorAll('#libraryGrid > div').forEach(card => {
+        if (card.querySelector('.s4-lib-ai-bar')) return;
+        const title = (card.querySelector('h3, h4, .font-bold')?.textContent || 'المادة').trim();
+        const bar = document.createElement('div');
+        bar.className = 's4-lib-ai-bar flex flex-wrap gap-1.5 pt-2 mt-2 border-t border-slate-800/80';
+        bar.innerHTML = `
+          <button type="button" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-200 border border-cyan-400/30 hover:bg-cyan-500/25">📝 لخّص</button>
+          <button type="button" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-200 border border-amber-400/30 hover:bg-amber-500/25">🎮 كويز</button>
+          <button type="button" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-200 border border-purple-400/30 hover:bg-purple-500/25">🃏 كروت</button>`;
+        const [bSum, bQ, bF] = bar.querySelectorAll('button');
+        bSum.addEventListener('click', () => sendSubjectToAI('summarize', `لخّص أهم أفكار ونقط امتحان من ملف/موضوع: ${title}`));
+        bQ.addEventListener('click', () => sendSubjectToAI('quiz_json', `اعمل 5 أسئلة اختيار من متعدد لمراجعة: ${title}`));
+        bF.addEventListener('click', () => sendSubjectToAI('flashcards_json', `اعمل 8 فلاش كاردز للحفظ السريع في: ${title}`));
+        card.appendChild(bar);
+      });
+    }
+    const libGrid = document.getElementById('libraryGrid');
+    if (libGrid) {
+      new MutationObserver(() => enhanceLibraryCards()).observe(libGrid, { childList: true });
+      setTimeout(enhanceLibraryCards, 600);
+    }
+
+    // === 7. INTERACTIVE AI QUIZ & 3D FLASHCARDS + HISTORY ===
+    let s4QuizData = [], s4QuizAnswered = 0, s4QuizCorrect = 0;
+    let s4FcData = [], s4FcIdx = 0;
+
+    function renderQuiz(items) {
+      const wrap = document.getElementById('s4QuizWrap');
+      const list = document.getElementById('s4QuizList');
+      const scoreEl = document.getElementById('s4QuizScore');
+      const bar = document.getElementById('s4QuizBar');
+      if (!wrap || !list) return;
+      s4QuizData = items; s4QuizAnswered = 0; s4QuizCorrect = 0;
+      document.getElementById('s4FcWrap')?.classList.add('hidden');
+      document.getElementById('aiResultWrap')?.classList.add('hidden');
+      wrap.classList.remove('hidden');
+      scoreEl.textContent = `0 / ${items.length}`;
+      bar.style.width = '0%';
+      list.innerHTML = '';
+      items.forEach((q, qi) => {
+        const box = document.createElement('div');
+        box.className = 'rounded-2xl bg-slate-950/80 border border-slate-800 p-4 space-y-2.5';
+        const opts = Array.isArray(q.options) ? q.options : [];
+        box.innerHTML = `
+          <div class="text-sm font-extrabold text-slate-100" dir="auto">${qi + 1}. ${q.question || ''}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${opts.map((o, oi) =>
+            `<button type="button" data-oi="${oi}" class="s4-quiz-opt text-right px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-200" dir="auto">${o}</button>`
+          ).join('')}</div>
+          <div class="s4-q-exp hidden text-[11px] font-semibold text-emerald-200 bg-emerald-500/10 border border-emerald-400/25 rounded-xl px-3 py-2" dir="auto"></div>`;
+        let done = false;
+        box.querySelectorAll('.s4-quiz-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (done) return;
+            done = true;
+            const pick = parseInt(btn.dataset.oi, 10);
+            const ans = Number(q.answer_index ?? 0);
+            s4QuizAnswered++;
+            if (pick === ans) { btn.classList.add('correct'); s4QuizCorrect++; }
+            else {
+              btn.classList.add('wrong');
+              box.querySelectorAll('.s4-quiz-opt')[ans]?.classList.add('correct');
+            }
+            box.querySelectorAll('.s4-quiz-opt').forEach(b => b.disabled = true);
+            const exp = box.querySelector('.s4-q-exp');
+            if (exp && q.explanation) { exp.textContent = '💡 ' + q.explanation; exp.classList.remove('hidden'); }
+            scoreEl.textContent = `${s4QuizCorrect} / ${items.length}`;
+            bar.style.width = `${Math.round((s4QuizAnswered / items.length) * 100)}%`;
+            if (s4QuizAnswered === items.length) {
+              addXp(25, `خلّصت الكويز (${s4QuizCorrect}/${items.length})`);
+            }
+          });
+        });
+        list.appendChild(box);
+      });
+    }
+    document.getElementById('s4QuizReset')?.addEventListener('click', () => { if (s4QuizData.length) renderQuiz(s4QuizData); });
+
+    function paintFc() {
+      const card = document.getElementById('s4FcCard');
+      if (!s4FcData.length || !card) return;
+      card.classList.remove('flipped');
+      const item = s4FcData[s4FcIdx];
+      document.getElementById('s4FcFront').textContent = item.front || item.q || '';
+      document.getElementById('s4FcBack').textContent = item.back || item.a || '';
+      document.getElementById('s4FcCounter').textContent = `${s4FcIdx + 1} / ${s4FcData.length}`;
+    }
+    function renderFlashcards(items) {
+      s4FcData = items; s4FcIdx = 0;
+      document.getElementById('s4QuizWrap')?.classList.add('hidden');
+      document.getElementById('aiResultWrap')?.classList.add('hidden');
+      document.getElementById('s4FcWrap')?.classList.remove('hidden');
+      paintFc();
+    }
+    document.getElementById('s4FcCard')?.addEventListener('click', (e) => e.currentTarget.classList.toggle('flipped'));
+    document.getElementById('s4FcFlipBtn')?.addEventListener('click', () => document.getElementById('s4FcCard')?.classList.toggle('flipped'));
+    document.getElementById('s4FcNext')?.addEventListener('click', () => {
+      if (!s4FcData.length) return;
+      s4FcIdx = (s4FcIdx + 1) % s4FcData.length;
+      paintFc();
+    });
+    document.getElementById('s4FcPrev')?.addEventListener('click', () => {
+      if (!s4FcData.length) return;
+      s4FcIdx = (s4FcIdx - 1 + s4FcData.length) % s4FcData.length;
+      paintFc();
+    });
+
+    function saveAiHistory(entry) {
+      const hist = loadJ(S4_KEYS.aiHist, []);
+      hist.unshift({ ...entry, ts: Date.now() });
+      saveJ(S4_KEYS.aiHist, hist.slice(0, 12));
+      renderAiHistory();
+    }
+    function renderAiHistory() {
+      const list = document.getElementById('s4AiHistoryList');
+      if (!list) return;
+      const hist = loadJ(S4_KEYS.aiHist, []);
+      if (!hist.length) { list.textContent = 'لسه مفيش سجل محفوظ.'; return; }
+      list.innerHTML = '';
+      hist.forEach(h => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 hover:border-cyan-400/50 text-slate-200 font-semibold transition truncate max-w-[180px]';
+        b.textContent = `${h.icon || '✨'} ${h.label}`;
+        b.addEventListener('click', () => {
+          if (h.mode === 'quiz_json' && Array.isArray(h.items)) renderQuiz(h.items);
+          else if (h.mode === 'flashcards_json' && Array.isArray(h.items)) renderFlashcards(h.items);
+          else if (h.answer) {
+            document.getElementById('s4QuizWrap')?.classList.add('hidden');
+            document.getElementById('s4FcWrap')?.classList.add('hidden');
+            document.getElementById('aiResultWrap')?.classList.remove('hidden');
+            document.getElementById('aiResultText').textContent = h.answer;
+          }
+        });
+        list.appendChild(b);
+      });
+    }
+    document.getElementById('s4ClearHist')?.addEventListener('click', () => { saveJ(S4_KEYS.aiHist, []); renderAiHistory(); });
+
+    // Intercept /api/ai responses gracefully to power interactive Quiz, Flashcards & History
+    const origFetch = window.fetch.bind(window);
+    window.fetch = async function (input, init) {
+      const url = typeof input === 'string' ? input : (input?.url || '');
+      const isAi = url.includes('/api/ai') && init && init.method === 'POST';
+      const resp = await origFetch(input, init);
+      if (isAi && resp.ok) {
+        try {
+          const reqBody = JSON.parse(init.body || '{}');
+          const cloned = resp.clone();
+          const data = await cloned.json();
+          const label = (reqBody.text || '').slice(0, 26) || reqBody.mode;
+          if (reqBody.mode === 'quiz_json' && Array.isArray(data.items) && data.items.length) {
+            setTimeout(() => renderQuiz(data.items), 50);
+            saveAiHistory({ mode: 'quiz_json', icon: '🎮', label, items: data.items });
+          } else if (reqBody.mode === 'flashcards_json' && Array.isArray(data.items) && data.items.length) {
+            setTimeout(() => renderFlashcards(data.items), 50);
+            saveAiHistory({ mode: 'flashcards_json', icon: '🃏', label, items: data.items });
+            addXp(15, 'جهّزت كروت حفظ!');
+          } else if (data.answer) {
+            saveAiHistory({ mode: reqBody.mode, icon: '📝', label, answer: data.answer });
+            addXp(10, 'مراجعة بالـ AI!');
+          }
+        } catch {}
+      }
+      return resp;
+    };
+
+    // === 8. WEB AUDIO AMBIENT SOUND MIXER ===
+    let audioCtx = null, activeNoiseNode = null, activeGain = null, activeSoundType = null;
+    function stopSound() {
+      try { activeNoiseNode?.stop(); } catch {}
+      try { activeNoiseNode?.disconnect(); } catch {}
+      activeNoiseNode = null; activeSoundType = null;
+      document.querySelectorAll('.s4-sound-btn').forEach(b => b.classList.remove('s4-ring', 'border-emerald-400'));
+    }
+    function startSound(type) {
+      if (activeSoundType === type) { stopSound(); return; }
+      stopSound();
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const vol = (parseInt(document.getElementById('s4SoundVol')?.value || '35', 10) / 100) * 0.25;
+      activeGain = audioCtx.createGain();
+      activeGain.gain.value = vol;
+      activeGain.connect(audioCtx.destination);
+      if (type === 'drone') {
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sine'; osc.frequency.value = 174;
+        osc.connect(activeGain); osc.start();
+        activeNoiseNode = osc;
+      } else {
+        const size = 2 * audioCtx.sampleRate;
+        const buf = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+        const out = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < size; i++) {
+          const w = Math.random() * 2 - 1;
+          if (type === 'brown') { out[i] = (last + 0.02 * w) / 1.02; last = out[i]; out[i] *= 2.5; }
+          else if (type === 'rain') { out[i] = (last + 0.08 * w) / 1.08; last = out[i]; out[i] *= 1.8; }
+          else { out[i] = w * 0.6; }
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf; src.loop = true; src.connect(activeGain); src.start();
+        activeNoiseNode = src;
+      }
+      activeSoundType = type;
+      document.querySelector(`.s4-sound-btn[data-sound="${type}"]`)?.classList.add('s4-ring', 'border-emerald-400');
+    }
+    document.querySelectorAll('.s4-sound-btn').forEach(b => b.addEventListener('click', () => startSound(b.dataset.sound)));
+    document.getElementById('s4SoundStopAll')?.addEventListener('click', stopSound);
+    document.getElementById('s4SoundVol')?.addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      document.getElementById('s4SoundVolVal').textContent = `${v}%`;
+      if (activeGain) activeGain.gain.value = (v / 100) * 0.25;
+    });
+
+    // === 9. FINAL SCORE NEEDED + GPA CALCULATOR ===
+    function calcTargets() {
+      const cur = parseFloat(document.getElementById('s4CurScore')?.value || '0');
+      const fmax = parseFloat(document.getElementById('s4FinalMax')?.value || '60');
+      const tmax = parseFloat(document.getElementById('s4TotalMax')?.value || '100');
+      const grid = document.getElementById('s4TargetGrid');
+      if (!grid) return;
+      const grades = [['A+ (90%)', 0.9], ['A (85%)', 0.85], ['B+ (80%)', 0.8], ['B (75%)', 0.75], ['نجاح (60%)', 0.6]];
+      grid.innerHTML = grades.map(([label, pct]) => {
+        const need = Math.ceil((tmax * pct - cur) * 10) / 10;
+        const status = need <= 0 ? 'مضمونة ✅' : need > fmax ? 'صعب نظرياً' : `${need} / ${fmax}`;
+        const cls = need <= 0 ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-200'
+                  : need > fmax ? 'border-rose-400/30 bg-rose-500/10 text-rose-200'
+                  : 'border-slate-700 bg-slate-950 text-slate-100';
+        return `<div class="rounded-2xl border p-3 text-center ${cls}"><div class="text-[11px] font-bold opacity-80">${label}</div><div class="text-sm font-black mt-1">${status}</div></div>`;
+      }).join('');
+    }
+    ['s4CurScore', 's4FinalMax', 's4TotalMax'].forEach(id => document.getElementById(id)?.addEventListener('input', calcTargets));
+
+    const GPA_PTS = { 'A+': 4.0, 'A': 3.7, 'B+': 3.3, 'B': 3.0, 'C+': 2.7, 'C': 2.3, 'D': 2.0, 'F': 0.0 };
+    function renderGpa() {
+      const wrap = document.getElementById('s4GpaRows');
+      const out = document.getElementById('s4GpaOut');
+      if (!wrap || !out) return;
+      const rows = loadJ(S4_KEYS.gpa, [
+        { name: 'حقوق الإنسان', hours: 2, grade: 'A' },
+        { name: 'ريادة الأعمال', hours: 2, grade: 'A' },
+        { name: 'كيمياء عضوية', hours: 3, grade: 'B+' },
+      ]);
+      wrap.innerHTML = '';
+      let totH = 0, totP = 0;
+      rows.forEach((r, idx) => {
+        totH += Number(r.hours) || 0;
+        totP += (Number(r.hours) || 0) * (GPA_PTS[r.grade] ?? 0);
+        const div = document.createElement('div');
+        div.className = 'grid grid-cols-12 gap-2 items-center';
+        div.innerHTML = `
+          <input type="text" value="${r.name}" class="col-span-6 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-slate-100" />
+          <input type="number" min="1" max="6" value="${r.hours}" class="col-span-2 px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-slate-100 text-center" />
+          <select class="col-span-3 px-2 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-slate-100">${Object.keys(GPA_PTS).map(g => `<option ${g===r.grade?'selected':''}>${g}</option>`).join('')}</select>
+          <button type="button" class="col-span-1 text-rose-400 hover:text-rose-300 font-bold text-sm">✕</button>`;
+        const [nIn, hIn, gSel, del] = div.children;
+        nIn.addEventListener('change', () => { rows[idx].name = nIn.value; saveJ(S4_KEYS.gpa, rows); });
+        hIn.addEventListener('change', () => { rows[idx].hours = Number(hIn.value) || 1; saveJ(S4_KEYS.gpa, rows); renderGpa(); });
+        gSel.addEventListener('change', () => { rows[idx].grade = gSel.value; saveJ(S4_KEYS.gpa, rows); renderGpa(); });
+        del.addEventListener('click', () => { rows.splice(idx, 1); saveJ(S4_KEYS.gpa, rows); renderGpa(); });
+        wrap.appendChild(div);
+      });
+      out.textContent = totH ? (totP / totH).toFixed(2) : '0.00';
+    }
+    document.getElementById('s4AddGpaRow')?.addEventListener('click', () => {
+      const rows = loadJ(S4_KEYS.gpa, []);
+      rows.push({ name: 'مادة جديدة', hours: 3, grade: 'A' });
+      saveJ(S4_KEYS.gpa, rows); renderGpa();
+    });
+    document.getElementById('s4LoadGpaFromExams')?.addEventListener('click', () => {
+      const list = getSafeExams();
+      if (!list.length) return;
+      saveJ(S4_KEYS.gpa, list.map(e => ({ name: e.name || e.title || 'مادة', hours: 3, grade: 'A' })));
+      renderGpa();
+      if (typeof showToast === 'function') showToast('تم استيراد مواد جدولك ✅');
+    });
+
+    // === 10. PRINTABLE CHEAT SHEET ===
+    const stEl = document.getElementById('s4SheetTitle');
+    const sbEl = document.getElementById('s4SheetBody');
+    if (stEl && sbEl) {
+      stEl.value = localStorage.getItem(S4_KEYS.sheetTitle) || '';
+      sbEl.value = localStorage.getItem(S4_KEYS.sheetBody) || '';
+      stEl.addEventListener('input', () => localStorage.setItem(S4_KEYS.sheetTitle, stEl.value));
+      sbEl.addEventListener('input', () => localStorage.setItem(S4_KEYS.sheetBody, sbEl.value));
+    }
+    document.getElementById('s4PrintSheetBtn')?.addEventListener('click', () => {
+      const pa = document.getElementById('s4PrintArea');
+      if (!pa) return;
+      pa.classList.remove('hidden');
+      pa.innerHTML = `<div dir="rtl" style="font-family:Tajawal,sans-serif">
+        <h1 style="font-size:22px;font-weight:800;margin-bottom:8px;border-bottom:2px solid #10b981;padding-bottom:6px">${(stEl?.value || 'ورقة البصمجة — سَنَد').replace(/</g,'&lt;')}</h1>
+        <div style="white-space:pre-wrap;line-height:1.8;font-size:14px">${(sbEl?.value || '').replace(/</g,'&lt;')}</div>
+        <div style="margin-top:24px;font-size:11px;color:#64748b">طُبعت عبر سَنَد · Built by 3TA</div>
+      </div>`;
+      window.print();
+      setTimeout(() => pa.classList.add('hidden'), 300);
+    });
+
+    // === 11. EXAM HALL DAY-OF CHECKLIST ===
+    const HALL_ITEMS = [
+      '🪪 البطاقة الشخصية + كارنيه الكلية',
+      '🖊️ قلمين جاف أزرق شغالين + قلم رصاص وأستيكة',
+      '🧮 الآلة الحاسبة (مشحونة/بطارية سليمة)',
+      '💧 زجاجة مياه صغيرة + سناك خفيف',
+      '📱 تليفون صامت/مقفول قبل دخول اللجنة',
+      '⏰ منبّهين عشان تصحى بدري ومفيش تأخير',
+    ];
+    function renderHall() {
+      const wrap = document.getElementById('s4HallList');
+      if (!wrap) return;
+      const done = loadJ(S4_KEYS.hall, {});
+      wrap.innerHTML = HALL_ITEMS.map((txt, i) => `
+        <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-slate-800 cursor-pointer text-xs font-bold ${done[i]?'text-emerald-300 line-through opacity-75':'text-slate-200'}">
+          <input type="checkbox" data-hi="${i}" ${done[i]?'checked':''} class="accent-emerald-400 w-4 h-4" />
+          <span>${txt}</span>
+        </label>`).join('');
+      wrap.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+        done[inp.dataset.hi] = inp.checked;
+        saveJ(S4_KEYS.hall, done);
+        renderHall();
+      }));
+    }
+    document.getElementById('s4ResetHall')?.addEventListener('click', () => { saveJ(S4_KEYS.hall, {}); renderHall(); });
+
+    // === 12. BREATHING 4-7-8 MODAL ===
+    let breathTimer = null, breathOn = false;
+    function stopBreath() {
+      breathOn = false; clearTimeout(breathTimer);
+      const c = document.getElementById('s4BreathCircle');
+      const l = document.getElementById('s4BreathLabel');
+      const b = document.getElementById('s4BreathToggle');
+      if (c) c.className = 's4-breath-circle';
+      if (l) l.textContent = 'جاهز؟';
+      if (b) b.textContent = '▶ ابدأ';
+    }
+    function cycleBreath() {
+      if (!breathOn) return;
+      const c = document.getElementById('s4BreathCircle');
+      const l = document.getElementById('s4BreathLabel');
+      c.className = 's4-breath-circle inhale'; l.textContent = 'شهيق...';
+      breathTimer = setTimeout(() => {
+        if (!breathOn) return;
+        c.className = 's4-breath-circle hold'; l.textContent = 'اثبت...';
+        breathTimer = setTimeout(() => {
+          if (!breathOn) return;
+          c.className = 's4-breath-circle exhale'; l.textContent = 'زفير...';
+          breathTimer = setTimeout(cycleBreath, 8000);
+        }, 7000);
+      }, 4000);
+    }
+    document.getElementById('s4OpenBreath')?.addEventListener('click', () => document.getElementById('s4BreathModal')?.classList.remove('hidden'));
+    document.getElementById('s4BreathClose')?.addEventListener('click', () => { stopBreath(); document.getElementById('s4BreathModal')?.classList.add('hidden'); });
+    document.getElementById('s4BreathToggle')?.addEventListener('click', () => {
+      if (breathOn) { stopBreath(); return; }
+      breathOn = true;
+      document.getElementById('s4BreathToggle').textContent = '⏹ إيقاف';
+      cycleBreath();
+    });
+
+    // === 13. COMMAND PALETTE (Ctrl+K) ===
+    const CMD_ITEMS = [
+      { label: '📅 جدول الامتحانات والعدّاد', action: () => jumpTab('exams') },
+      { label: '🧠 الخطة الذكية للمذاكرة', action: () => jumpTab('planner') },
+      { label: '✅ قائمة المهام اليومية', action: () => jumpTab('tasks') },
+      { label: '🤖 مساعد الذكاء الاصطناعي', action: () => jumpTab('ai') },
+      { label: '🎮 كويز تفاعلي بتصحيح فوري', action: () => sendSubjectToAI('quiz_json', '') },
+      { label: '🃏 كروت الحفظ (3D Flashcards)', action: () => sendSubjectToAI('flashcards_json', '') },
+      { label: '📚 مكتبة الملخصات والـ PDF', action: () => jumpTab('library') },
+      { label: '⏱️ مؤقت البومودورو وأصوات التركيز', action: () => jumpTab('timer') },
+      { label: '📊 حاسبة التقدير والـ GPA', action: () => jumpTab('tools') },
+      { label: '🌬️ تمرين هدوء 4-7-8', action: () => document.getElementById('s4BreathModal')?.classList.remove('hidden') },
+    ];
+    function openCmd() {
+      document.getElementById('s4CmdModal')?.classList.remove('hidden');
+      const inp = document.getElementById('s4CmdInput');
+      if (inp) { inp.value = ''; renderCmd(''); setTimeout(() => inp.focus(), 40); }
+    }
+    function closeCmd() { document.getElementById('s4CmdModal')?.classList.add('hidden'); }
+    function renderCmd(q) {
+      const box = document.getElementById('s4CmdResults');
+      if (!box) return;
+      const term = q.trim().toLowerCase();
+      const hits = CMD_ITEMS.filter(i => !term || i.label.toLowerCase().includes(term));
+      box.innerHTML = '';
+      hits.forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'w-full text-right px-3.5 py-2.5 rounded-xl hover:bg-slate-800 text-xs sm:text-sm font-bold text-slate-100 transition';
+        b.textContent = item.label;
+        b.addEventListener('click', () => { closeCmd(); item.action(); });
+        box.appendChild(b);
+      });
+    }
+    document.getElementById('s4OpenCmd')?.addEventListener('click', openCmd);
+    document.getElementById('s4CmdClose')?.addEventListener('click', closeCmd);
+    document.getElementById('s4CmdInput')?.addEventListener('input', (e) => renderCmd(e.target.value));
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+      if (e.key === 'Escape') { closeCmd(); stopBreath(); document.getElementById('s4BreathModal')?.classList.add('hidden'); }
+    });
+
+    // === 14. WHATSAPP PROGRESS SHARE CARD ===
+    document.getElementById('s4ShareBtn')?.addEventListener('click', () => {
+      const xp = localStorage.getItem(S4_KEYS.xp) || '0';
+      const st = loadJ(S4_KEYS.streak, { count: 1 }).count;
+      const msg = `🔥 إنجازي على سَنَد (Built by 3TA):\n• نقاط التركيز: ${xp} XP\n• سلسلة المذاكرة: ${st} يوم\n• المادة الجاية: ${window._s4NextSubject || 'الفاينال'}\nجرّب المنصة مجاناً: https://batu-exams.vercel.app`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+    });
+
+    // === INIT ALL V4 MODULES ===
+    renderHud();
+    renderHeatmap();
+    calcTargets();
+    renderGpa();
+    renderHall();
+    renderAiHistory();
+    setTimeout(updateFocusAndArchive, 400);
+  })();
+  </script>
+
 </body>
 </html>
