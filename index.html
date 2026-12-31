@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سَنَد v4 | Built by 3TA · منظّم الفاينال ومساعد AI</title>
+  <title>سَنَد v5 | Built by 3TA · منظّم الفاينال ومساعد AI</title>
   <meta name="theme-color" content="#11161d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -174,6 +174,15 @@
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen overflow-x-hidden pb-16">
+  <!-- v5: In-App Browser Warning Banner -->
+  <div id="inAppWarnBanner" class="hidden fixed top-0 left-0 right-0 z-[70] bg-amber-500 text-slate-950 px-3 py-2 text-[11px] font-bold flex items-center justify-between gap-2 shadow-lg">
+    <span>⚠️ أنت فاتح من متصفح التطبيق — لو أي ملف علّق، اضغط «نسخ الرابط» وافتحه في Chrome أو Safari.</span>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="inAppCopyBtn" type="button" class="px-2 py-1 rounded-lg bg-slate-950 text-amber-300 text-[10px] font-extrabold">نسخ الرابط</button>
+      <button id="inAppCloseBtn" type="button" class="px-1.5 py-1 rounded-lg bg-amber-600/40 text-slate-950 text-[10px] font-black">✕</button>
+    </div>
+  </div>
+
 
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold shadow-2xl">
@@ -897,9 +906,11 @@
           <div id="pdfPreviewTitle" class="text-xs sm:text-sm font-extrabold text-slate-100 truncate">معاينة الملف</div>
           <div class="text-[10px] text-slate-400">لو الموبايل معترض على العرض جوه الصفحة، استخدم زر «تحميل / فتح خارجي»</div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <a id="pdfPreviewExternal" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-bold text-xs hover:bg-cyan-500/30 transition">⬇ فتح / تحميل</a>
-          <button id="pdfPreviewClose" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs transition">✕ إغلاق</button>
+        <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+          <button id="pdfPreviewSwitchBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-200 font-bold text-[11px] hover:bg-amber-500/30 transition">🔄 بدّل العرض</button>
+          <button id="pdfPreviewCopyBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold text-[11px] hover:bg-slate-700 transition">🔗 نسخ</button>
+          <a id="pdfPreviewExternal" href="#" target="_blank" rel="noopener noreferrer" download class="px-2.5 py-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 font-bold text-[11px] hover:bg-cyan-500/30 transition">⬇ تحميل</a>
+          <button id="pdfPreviewClose" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-[11px] transition">✕</button>
         </div>
       </div>
       <iframe id="pdfPreviewFrame" src="about:blank" class="flex-1 w-full bg-slate-950 border-0" title="PDF Preview"></iframe>
@@ -1913,6 +1924,54 @@
       return name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
     }
 
+    // v5: Helpers for universal mobile URLs, favorites, type filter, sort & rate-limit cache
+    const LIB_CACHE_KEY = 'sanad_lib_cache_v5';
+    const FAV_FILES_KEY = 'sanad_fav_files_v5';
+    let activeLibType = 'ALL';
+    let activeLibSort = 'default';
+    let onlyFavFiles = false;
+
+    function toAbsoluteUrl(rawUrl) {
+      try { return new URL(rawUrl, window.location.href).href; }
+      catch (_) { return rawUrl; }
+    }
+    function getFavFiles() {
+      try { return JSON.parse(localStorage.getItem(FAV_FILES_KEY) || '[]'); }
+      catch (_) { return []; }
+    }
+    function toggleFavFile(name) {
+      const list = new Set(getFavFiles());
+      if (list.has(name)) list.delete(name); else list.add(name);
+      try { localStorage.setItem(FAV_FILES_KEY, JSON.stringify([...list])); } catch (_) {}
+      renderLibrary();
+    }
+    function saveLibCache(items) {
+      try { localStorage.setItem(LIB_CACHE_KEY, JSON.stringify({ ts: Date.now(), items })); } catch (_) {}
+    }
+    function loadLibCache() {
+      try {
+        const j = JSON.parse(localStorage.getItem(LIB_CACHE_KEY) || 'null');
+        return (j && Array.isArray(j.items) && j.items.length) ? j : null;
+      } catch (_) { return null; }
+    }
+    function buildMetaFallbackItems(metaObj) {
+      if (!metaObj || typeof metaObj !== 'object') return [];
+      const allowed = /\.(pdf|docx?|pptx?|txt|md)$/i;
+      return Object.keys(metaObj).filter(k => allowed.test(k)).map(name => {
+        const m = metaObj[name] || {};
+        const ext = (name.split('.').pop() || 'FILE').toUpperCase();
+        return {
+          name,
+          title: m.title || prettifyFileName(name),
+          subject: m.subject || 'ملفات عامة',
+          sizeLabel: `${ext}`,
+          desc: m.desc || 'ملف مراجعة مرفوع جاهز للفتح والتحميل.',
+          sha: null,
+          url: `./files/${encodeURIComponent(name)}`,
+        };
+      });
+    }
+
     async function syncLibraryFromGitHub(showMsg = false) {
       const btn = document.getElementById('libraryRefreshBtn');
       if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
@@ -1942,13 +2001,28 @@
         if (parsed.length) {
           libraryItems = parsed;
           libraryLoadedRemote = true;
+          saveLibCache(parsed);
           if (showMsg) showToast(`تم تحديث المكتبة (${parsed.length} ملف) ✅`);
         } else if (showMsg) {
           showToast('مجلد files/ موجود بس لسه فاضي');
         }
       } catch (_) {
-        // Keep fallback cards cleanly if files/ isn't created yet or offline
-        if (showMsg) showToast('اتعرضت الملفات الافتراضية — ارفع ملفاتك جوا مجلد files/ على GitHub');
+        // v5: Rate-limit / offline shield — try cached list first, then ./files/meta.json
+        const cached = loadLibCache();
+        if (cached) {
+          libraryItems = cached.items;
+          if (showMsg) showToast(`نسخة محفوظة محلياً (${cached.items.length} ملف) — السيرفر مزدحم حالياً`);
+        } else {
+          try {
+            const m = await fetchRemoteMeta();
+            const fb = buildMetaFallbackItems(m);
+            if (fb.length) {
+              libraryItems = fb;
+              saveLibCache(fb);
+              if (showMsg) showToast(`تم تحميل ${fb.length} ملف من meta.json ✅`);
+            }
+          } catch (__) {}
+        }
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = '🔄 تحديث'; }
         renderLibrary();
@@ -1981,12 +2055,50 @@
         filtersEl.appendChild(b);
       });
 
+      // v5: Quick type / favorites bar inside filters row
+      const favSet = new Set(getFavFiles());
+      const favBtn = document.createElement('button');
+      favBtn.type = 'button';
+      favBtn.className = onlyFavFiles
+        ? 'px-3 py-1.5 rounded-full text-xs font-bold bg-amber-400/25 text-amber-200 border border-amber-400/50 transition'
+        : 'px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-amber-200/80 border border-slate-700 hover:border-amber-400/40 transition';
+      favBtn.textContent = `⭐ المفضلة (${favSet.size})`;
+      favBtn.addEventListener('click', () => { onlyFavFiles = !onlyFavFiles; renderLibrary(); });
+      filtersEl.appendChild(favBtn);
+
+      ['ALL', 'PDF', 'DOC', 'PPT'].forEach(t => {
+        const tb = document.createElement('button');
+        tb.type = 'button';
+        const act = activeLibType === t;
+        tb.className = act
+          ? 'px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 transition'
+          : 'px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-slate-900 text-slate-400 border border-slate-700 transition';
+        tb.textContent = t === 'ALL' ? 'كل الصيغ' : t;
+        tb.addEventListener('click', () => { activeLibType = t; renderLibrary(); });
+        filtersEl.appendChild(tb);
+      });
+
+      const sortSel = document.createElement('select');
+      sortSel.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-900 text-slate-200 border border-slate-700';
+      sortSel.innerHTML = '<option value="default">الترتيب: الافتراضي</option><option value="az">أ–ي</option><option value="ext">حسب الصيغة</option>';
+      sortSel.value = activeLibSort;
+      sortSel.addEventListener('change', () => { activeLibSort = sortSel.value; renderLibrary(); });
+      filtersEl.appendChild(sortSel);
+
       const q = libraryQuery.trim().toLowerCase();
-      const items = libraryItems.filter(f => {
+      let items = libraryItems.filter(f => {
         const matchSub = activeLibrarySubject === 'الكل' || f.subject === activeLibrarySubject;
         const matchQ = !q || f.title.toLowerCase().includes(q) || f.subject.toLowerCase().includes(q) || f.name.toLowerCase().includes(q);
-        return matchSub && matchQ;
+        const matchFav = !onlyFavFiles || favSet.has(f.name);
+        const low = (f.name || '').toLowerCase();
+        const matchType = activeLibType === 'ALL'
+          || (activeLibType === 'PDF' && low.endsWith('.pdf'))
+          || (activeLibType === 'DOC' && /\.docx?$/.test(low))
+          || (activeLibType === 'PPT' && /\.pptx?$/.test(low));
+        return matchSub && matchQ && matchFav && matchType;
       });
+      if (activeLibSort === 'az') items = [...items].sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ar'));
+      if (activeLibSort === 'ext') items = [...items].sort((a, b) => (a.sizeLabel || '').localeCompare(b.sizeLabel || ''));
 
       countEl.textContent = `${items.length} ملف`;
       gridEl.innerHTML = '';
@@ -1999,18 +2111,25 @@
       items.forEach(item => {
         const card = document.createElement('article');
         card.className = 'rounded-2xl bg-slate-900/80 border border-slate-700/80 p-4 flex flex-col justify-between gap-3';
+        const absUrl = toAbsoluteUrl(item.url);
+        const isFav = favSet.has(item.name);
         card.innerHTML = `
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-200">${escapeHtml(item.subject)}</span>
-              <span class="text-[11px] text-slate-400">${escapeHtml(item.sizeLabel || 'PDF')}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] text-slate-400">${escapeHtml(item.sizeLabel || 'PDF')}</span>
+                <button type="button" data-fav-name="${escapeHtml(item.name)}" class="lib-fav-btn text-sm leading-none hover:scale-110 transition" title="مفضلة">${isFav ? '⭐' : '☆'}</button>
+              </div>
             </div>
             <h3 class="text-sm font-extrabold text-slate-100">${escapeHtml(item.title)}</h3>
             <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(item.desc || '')}</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 pt-1">
-            <button type="button" data-preview-url="${escapeHtml(item.url)}" data-preview-title="${escapeHtml(item.title)}" data-preview-name="${escapeHtml(item.name)}" class="lib-preview-btn flex-1 min-w-[76px] px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-[11px] transition">👁 معاينة</button>
-            <a href="${item.url}" target="_blank" rel="noopener" data-dl-name="${escapeHtml(item.name)}" class="lib-dl-btn flex-1 min-w-[82px] text-center px-2.5 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-extrabold text-[11px] hover:opacity-95 transition">⬇ تحميل</a>
+            <button type="button" data-preview-url="${escapeHtml(absUrl)}" data-preview-title="${escapeHtml(item.title)}" data-preview-name="${escapeHtml(item.name)}" class="lib-preview-btn flex-1 min-w-[70px] px-2 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 font-bold text-[11px] transition">👁 معاينة</button>
+            <a href="${escapeHtml(absUrl)}" target="_blank" rel="noopener noreferrer" download="${escapeHtml(item.name)}" data-dl-name="${escapeHtml(item.name)}" class="lib-dl-btn flex-1 min-w-[70px] text-center px-2 py-2 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-extrabold text-[11px] hover:opacity-95 transition">⬇ تحميل</a>
+            <button type="button" data-copy-url="${escapeHtml(absUrl)}" class="lib-copy-btn px-2 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-[11px] transition" title="نسخ رابط الملف">🔗</button>
+            <button type="button" data-wa-url="${escapeHtml(absUrl)}" data-wa-title="${escapeHtml(item.title)}" class="lib-wa-btn px-2 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-[11px] transition" title="مشاركة واتساب">📤</button>
             <button type="button" data-quiz-url="${escapeHtml(item.url)}" data-quiz-name="${escapeHtml(item.name)}" data-quiz-title="${escapeHtml(item.title)}" class="lib-quiz-btn w-full sm:w-auto px-3 py-2 rounded-xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/40 text-violet-200 font-bold text-[11px] transition">🤖 اختبرني</button>
             ${getAdminToken() && item.sha ? `<button type="button" data-del-name="${escapeHtml(item.name)}" data-del-sha="${escapeHtml(item.sha)}" class="lib-del-btn px-2.5 py-2 rounded-xl bg-rose-500/15 border border-rose-400/30 text-rose-200 text-[11px] font-bold hover:bg-rose-500/25 transition">🗑</button>` : ''}
           </div>
@@ -2027,6 +2146,23 @@
       gridEl.querySelectorAll('.lib-dl-btn').forEach(link => {
         link.addEventListener('click', () => {
           trackEvent('download_pdf', { file: link.getAttribute('data-dl-name') || '' });
+        });
+      });
+      gridEl.querySelectorAll('.lib-fav-btn').forEach(btn => {
+        btn.addEventListener('click', () => toggleFavFile(btn.getAttribute('data-fav-name') || ''));
+      });
+      gridEl.querySelectorAll('.lib-copy-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const u = btn.getAttribute('data-copy-url') || '';
+          try { await navigator.clipboard.writeText(u); showToast('تم نسخ رابط الملف ✅'); }
+          catch (_) { showToast('انسخ الرابط من زر المعاينة'); }
+        });
+      });
+      gridEl.querySelectorAll('.lib-wa-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const u = btn.getAttribute('data-wa-url') || '';
+          const t = btn.getAttribute('data-wa-title') || 'ملف مراجعة';
+          window.open('https://wa.me/?text=' + encodeURIComponent(`📄 ${t}\n${u}\n— منصة سَنَد`), '_blank', 'noopener');
         });
       });
 
@@ -2157,11 +2293,62 @@
     const pdfPreviewExternal = document.getElementById('pdfPreviewExternal');
     const pdfPreviewClose = document.getElementById('pdfPreviewClose');
 
+    let currentPreviewAbsUrl = '';
+    let useGoogleViewer = true;
+    const pdfPreviewSwitchBtn = document.getElementById('pdfPreviewSwitchBtn');
+    const pdfPreviewCopyBtn = document.getElementById('pdfPreviewCopyBtn');
+
+    function applyPreviewMode() {
+      if (!currentPreviewAbsUrl || !pdfPreviewFrame) return;
+      const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)/.test(currentPreviewAbsUrl);
+      const low = currentPreviewAbsUrl.toLowerCase();
+      const needsOfficeViewer = /\.(docx?|pptx?)/.test(low);
+      const gviewUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(currentPreviewAbsUrl)}`;
+      pdfPreviewFrame.src = (!isLocal && (useGoogleViewer || needsOfficeViewer)) ? gviewUrl : currentPreviewAbsUrl;
+      if (pdfPreviewSwitchBtn) {
+        pdfPreviewSwitchBtn.textContent = (!isLocal && (useGoogleViewer || needsOfficeViewer)) ? '🔄 عرض مباشر' : '🔄 عرض جوجل';
+      }
+    }
+    if (pdfPreviewSwitchBtn) {
+      pdfPreviewSwitchBtn.addEventListener('click', () => {
+        useGoogleViewer = !useGoogleViewer;
+        applyPreviewMode();
+      });
+    }
+    if (pdfPreviewCopyBtn) {
+      pdfPreviewCopyBtn.addEventListener('click', async () => {
+        if (!currentPreviewAbsUrl) return;
+        try { await navigator.clipboard.writeText(currentPreviewAbsUrl); showToast('تم نسخ رابط الملف ✅'); }
+        catch (_) { showToast('تعذر النسخ التلقائي'); }
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && pdfPreviewModal && !pdfPreviewModal.classList.contains('hidden')) closePdfPreview();
+    });
+
+    // v5: In-app browser detector (WhatsApp, Telegram, FB, IG)
+    (function checkInAppBrowser() {
+      const ua = navigator.userAgent || '';
+      const isInApp = /(FBAN|FBAV|Instagram|Telegram|WhatsApp|Line|MicroMessenger)/i.test(ua);
+      const banner = document.getElementById('inAppWarnBanner');
+      if (isInApp && banner) banner.classList.remove('hidden');
+      const cp = document.getElementById('inAppCopyBtn');
+      if (cp) cp.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(window.location.href); showToast('تم نسخ رابط الموقع — افتحه في Chrome/Safari'); } catch (_) {}
+      });
+      const cl = document.getElementById('inAppCloseBtn');
+      if (cl && banner) cl.addEventListener('click', () => banner.classList.add('hidden'));
+    })();
+
     function openPdfPreview(url, title, name) {
       if (!pdfPreviewModal || !pdfPreviewFrame) return;
+      const absUrl = toAbsoluteUrl(url);
+      currentPreviewAbsUrl = absUrl;
+      useGoogleViewer = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || /\.(docx?|pptx?)/i.test(name || absUrl);
       pdfPreviewTitle.textContent = title || 'معاينة الملف';
-      pdfPreviewExternal.href = url;
-      pdfPreviewFrame.src = url;
+      pdfPreviewExternal.href = absUrl;
+      if (name) pdfPreviewExternal.setAttribute('download', name);
+      applyPreviewMode();
       pdfPreviewModal.classList.remove('hidden');
       pdfPreviewModal.classList.add('flex');
       try {
