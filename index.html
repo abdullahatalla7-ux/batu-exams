@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سَنَد v5 | Built by 3TA · منظّم الفاينال ومساعد AI</title>
+  <title>سَنَد v6 | Built by 3TA · منظّم الفاينال ومساعد AI</title>
   <meta name="theme-color" content="#11161d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -171,6 +171,63 @@
     .s4-quiz-opt.correct { background: rgba(16,185,129,0.22) !important; border-color: #10b981 !important; color: #d1fae5 !important; }
     .s4-quiz-opt.wrong   { background: rgba(244,63,94,0.22) !important; border-color: #f43f5e !important; color: #ffe4e6 !important; }
 
+  
+    /* === SANAD v6.0 UI CLARITY & HIGH-CONTRAST BUTTON SYSTEM === */
+    .tab-btn {
+      min-height: 48px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 6px !important;
+      background: rgba(15, 23, 42, 0.88) !important;
+      border: 1.5px solid rgba(148, 163, 184, 0.34) !important;
+      color: #e2e8f0 !important;
+      font-weight: 800 !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+      transition: transform .14s ease, border-color .14s ease, background .14s ease, box-shadow .14s ease !important;
+    }
+    .tab-btn:hover {
+      background: rgba(30, 41, 59, 0.96) !important;
+      border-color: rgba(34, 211, 238, 0.65) !important;
+      color: #ffffff !important;
+      transform: translateY(-1px);
+    }
+    .tab-btn.tab-active {
+      background: linear-gradient(135deg, #22d3ee, #34d399) !important;
+      border-color: #67e8f9 !important;
+      color: #020617 !important;
+      font-weight: 900 !important;
+      box-shadow: 0 6px 20px rgba(34, 211, 238, 0.35) !important;
+    }
+    .tab-panel button:not(.tab-btn):not(.s4-theme-dot):not(.s4-quiz-opt) {
+      border-width: 1.5px;
+      letter-spacing: 0;
+    }
+    .tab-panel input, .tab-panel select, .tab-panel textarea {
+      border-color: rgba(148, 163, 184, 0.36);
+    }
+    .tab-panel input:focus, .tab-panel select:focus, .tab-panel textarea:focus {
+      outline: none;
+      border-color: #22d3ee;
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2);
+    }
+    .v6-note-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+    .v6-mic-active {
+      background: rgba(244, 63, 94, 0.22) !important;
+      border-color: #f43f5e !important;
+      color: #fecdd3 !important;
+      animation: v6Pulse 1.2s infinite;
+    }
+    @keyframes v6Pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
+    }
+
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen overflow-x-hidden pb-16">
@@ -331,26 +388,26 @@
     </section>
 
     <!-- Navigation Tabs -->
-    <nav class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 glass rounded-2xl p-2 border border-slate-700/70">
-      <button type="button" data-tab="exams" class="tab-btn tab-active py-3 sm:py-3.5 px-2 rounded-2xl text-sm sm:text-[15px] font-extrabold transition">
+    <nav aria-label="أقسام سند" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 glass rounded-2xl p-2.5 border border-slate-700/80">
+      <button type="button" data-tab="exams" class="tab-btn tab-active py-2.5 px-2 rounded-xl text-sm font-extrabold">
         📅 الامتحانات
       </button>
-      <button type="button" data-tab="planner" class="tab-btn py-3 sm:py-3.5 px-2 rounded-2xl text-sm sm:text-[15px] font-extrabold transition">
+      <button type="button" data-tab="planner" class="tab-btn py-2.5 px-2 rounded-xl text-sm font-extrabold">
         🧠 خطة ذكية
       </button>
-      <button type="button" data-tab="tasks" class="tab-btn py-3 sm:py-3.5 px-2 rounded-2xl text-sm sm:text-[15px] font-extrabold transition">
+      <button type="button" data-tab="tasks" class="tab-btn py-2.5 px-2 rounded-xl text-sm font-extrabold">
         ✅ المهام
       </button>
-      <button type="button" data-tab="ai" class="tab-btn py-3 sm:py-3.5 px-2 rounded-2xl text-sm sm:text-[15px] font-extrabold transition">
+      <button type="button" data-tab="ai" class="tab-btn py-2.5 px-2 rounded-xl text-sm font-extrabold">
         🤖 مساعد AI
       </button>
-      <button type="button" data-tab="library" class="tab-btn py-3 sm:py-3.5 px-2 rounded-2xl text-sm sm:text-[15px] font-extrabold transition">
+      <button type="button" data-tab="library" class="tab-btn py-2.5 px-2 rounded-xl text-sm font-extrabold">
         📚 الملخصات
       </button>
-      <button type="button" data-tab="timer" class="tab-btn py-3 sm:py-3.5 px-2 rounded-2xl text-sm sm:text-[15px] font-extrabold transition">
+      <button type="button" data-tab="timer" class="tab-btn py-2.5 px-2 rounded-xl text-sm font-extrabold">
         ⏱ المؤقّت
       </button>
-          <button type="button" data-tab="tools" class="tab-btn py-3 sm:py-3.5 px-2 rounded-2xl text-sm sm:text-[15px] font-bold bg-slate-900/70 text-slate-300 border border-slate-700/80 hover:border-amber-400/50 transition">
+      <button type="button" data-tab="tools" class="tab-btn col-span-2 sm:col-span-2 lg:col-span-1 py-2.5 px-2 rounded-xl text-sm font-extrabold">
         🎯 أدوات + GPA
       </button>
     </nav>
@@ -431,6 +488,30 @@
         </div>
 
         <p class="text-xs text-slate-500">كل جلسة تركيز بتخلص بتتضاف تلقائياً لدقايق تركيزك النهاردة وبتتحفظ في متصفحك.</p>
+        <!-- SANAD v6: Focus Hours Log -->
+        <div class="mt-4 pt-4 border-t border-slate-700/60 space-y-3 text-right">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-cyan-300">📊 سجل ساعات مذاكرتك</h3>
+            <div class="flex items-center gap-2">
+              <button id="v6AddFocus25" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-extrabold transition">+25 دقيقة يدوي</button>
+              <button id="v6AddFocus60" type="button" class="px-3 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 text-xs font-extrabold transition">+ساعة</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="v6-note-card">
+              <div id="v6FocusToday" class="text-lg font-black text-emerald-300">0 د</div>
+              <div class="text-[11px] text-slate-400">النهاردة</div>
+            </div>
+            <div class="v6-note-card">
+              <div id="v6FocusWeek" class="text-lg font-black text-cyan-300">0 س</div>
+              <div class="text-[11px] text-slate-400">آخر 7 أيام</div>
+            </div>
+            <div class="v6-note-card">
+              <div id="v6FocusTotal" class="text-lg font-black text-amber-300">0 س</div>
+              <div class="text-[11px] text-slate-400">الإجمالي</div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -469,6 +550,35 @@
         </div>
 
         <ul id="taskList" class="space-y-2.5"></ul>
+      </div>
+
+      <!-- SANAD v6: Quick Notes + Voice Dictation (Offline + Send to AI) -->
+      <div class="glass rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-100">🎙 ملاحظاتي السريعة</h2>
+            <p class="text-xs text-slate-400 mt-0.5">اكتب أو املّي بصوتك — محفوظة أوفلاين على جهازك وتقدر تبعتها لـ AI بضغطة.</p>
+          </div>
+          <button id="v6MicBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-400/45 text-cyan-200 text-xs font-extrabold transition">
+            🎤 إملاء صوتي
+          </button>
+        </div>
+
+        <form id="v6NoteForm" class="space-y-2.5">
+          <div class="grid sm:grid-cols-12 gap-2.5">
+            <input id="v6NoteSubject" type="text" placeholder="المادة (اختياري)" class="sm:col-span-4 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100" />
+            <input id="v6NoteSearch" type="search" placeholder="🔍 ابحث في ملاحظاتك..." class="sm:col-span-8 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100" />
+          </div>
+          <textarea id="v6NoteText" rows="3" required placeholder="اكتب ملخص سريع، قانون مهم، أو فكرة قبل الامتحان..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-slate-100 leading-relaxed"></textarea>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm hover:opacity-95 transition">
+              💾 حفظ الملاحظة
+            </button>
+            <span id="v6NoteCount" class="text-xs text-slate-400">0 ملاحظات</span>
+          </div>
+        </form>
+
+        <div id="v6NotesList" class="space-y-2.5"></div>
       </div>
     </section>
 
@@ -3658,6 +3768,169 @@
     renderHall();
     renderAiHistory();
     setTimeout(updateFocusAndArchive, 400);
+  })();
+  </script>
+
+
+  <script>
+  (function(){
+    // === SANAD v6: Focus Hours Log ===
+    const FOCUS_KEY = 'sanad_focus_log_v6';
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+    const loadFocus = () => { try { return JSON.parse(localStorage.getItem(FOCUS_KEY) || '{}'); } catch { return {}; } };
+    const saveFocus = (d) => { try { localStorage.setItem(FOCUS_KEY, JSON.stringify(d)); } catch {} };
+
+    function renderFocus() {
+      const log = loadFocus();
+      const tKey = todayKey();
+      const todayMin = Number(log[tKey] || 0);
+      const now = new Date();
+      let weekMin = 0, totalMin = 0;
+      for (const [k, v] of Object.entries(log)) {
+        const mins = Number(v || 0);
+        totalMin += mins;
+        const diffDays = (now - new Date(k + 'T00:00:00')) / 86400000;
+        if (diffDays >= 0 && diffDays < 7) weekMin += mins;
+      }
+      const elT = document.getElementById('v6FocusToday');
+      const elW = document.getElementById('v6FocusWeek');
+      const elTot = document.getElementById('v6FocusTotal');
+      if (elT) elT.textContent = todayMin >= 60 ? `${(todayMin/60).toFixed(1)} س` : `${todayMin} د`;
+      if (elW) elW.textContent = `${(weekMin/60).toFixed(1)} س`;
+      if (elTot) elTot.textContent = `${(totalMin/60).toFixed(1)} س`;
+    }
+    function addFocusMins(mins) {
+      const log = loadFocus();
+      const k = todayKey();
+      log[k] = Number(log[k] || 0) + mins;
+      saveFocus(log);
+      renderFocus();
+      if (typeof showToast === 'function') showToast(`تم تسجيل +${mins} دقيقة مذاكرة ✅`);
+    }
+    document.getElementById('v6AddFocus25')?.addEventListener('click', () => addFocusMins(25));
+    document.getElementById('v6AddFocus60')?.addEventListener('click', () => addFocusMins(60));
+    renderFocus();
+
+    // === SANAD v6: Quick Notes + Voice Dictation (ar-EG) ===
+    const NOTES_KEY = 'sanad_quick_notes_v6';
+    const loadNotes = () => { try { return JSON.parse(localStorage.getItem(NOTES_KEY) || '[]'); } catch { return []; } };
+    const saveNotes = (arr) => { try { localStorage.setItem(NOTES_KEY, JSON.stringify(arr)); } catch {} };
+    const esc = (str) => String(str || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    const noteForm = document.getElementById('v6NoteForm');
+    const noteSub = document.getElementById('v6NoteSubject');
+    const noteTxt = document.getElementById('v6NoteText');
+    const noteSearch = document.getElementById('v6NoteSearch');
+    const noteCount = document.getElementById('v6NoteCount');
+    const notesList = document.getElementById('v6NotesList');
+    const micBtn = document.getElementById('v6MicBtn');
+
+    function renderNotes() {
+      if (!notesList) return;
+      const q = (noteSearch?.value || '').trim().toLowerCase();
+      const all = loadNotes();
+      const filtered = q ? all.filter(n => (n.text + ' ' + (n.subject || '')).toLowerCase().includes(q)) : all;
+      if (noteCount) noteCount.textContent = `${all.length} ملاحظات`;
+      if (!filtered.length) {
+        notesList.innerHTML = `<div class="text-xs text-slate-400 text-center py-4 border border-dashed border-slate-700/70 rounded-2xl">${q ? 'مفيش ملاحظة مطابقة للبحث' : 'لسه مفيش ملاحظات — اكتب أول ملاحظة أو جرّب الإملاء الصوتي 🎤'}</div>`;
+        return;
+      }
+      notesList.innerHTML = filtered.map(n => `
+        <div class="v6-note-card space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">${esc(n.subject || 'عام')}</span>
+            <span class="text-[11px] text-slate-400">${esc(n.date || '')}</span>
+          </div>
+          <p class="text-sm text-slate-100 whitespace-pre-wrap leading-relaxed">${esc(n.text)}</p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" data-ai-note="${n.id}" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 text-xs font-bold transition">🤖 لخّص/اشرح بـ AI</button>
+            <button type="button" data-del-note="${n.id}" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 text-xs font-bold transition">🗑 حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    noteForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = (noteTxt?.value || '').trim();
+      if (!text) return;
+      const arr = loadNotes();
+      arr.unshift({
+        id: Date.now(),
+        subject: (noteSub?.value || '').trim() || 'عام',
+        text,
+        date: new Date().toLocaleDateString('ar-EG', { month:'short', day:'numeric' })
+      });
+      saveNotes(arr);
+      if (noteTxt) noteTxt.value = '';
+      renderNotes();
+      if (typeof showToast === 'function') showToast('تم حفظ الملاحظة ✅');
+    });
+
+    noteSearch?.addEventListener('input', renderNotes);
+
+    notesList?.addEventListener('click', (e) => {
+      const del = e.target.closest('[data-del-note]');
+      if (del) {
+        const id = Number(del.getAttribute('data-del-note'));
+        saveNotes(loadNotes().filter(n => n.id !== id));
+        renderNotes();
+        return;
+      }
+      const ask = e.target.closest('[data-ai-note]');
+      if (ask) {
+        const id = Number(ask.getAttribute('data-ai-note'));
+        const note = loadNotes().find(n => n.id === id);
+        if (!note) return;
+        const aiTabBtn = document.querySelector('.tab-btn[data-tab="ai"]');
+        if (aiTabBtn) aiTabBtn.click();
+        const aiInp = document.getElementById('aiInput');
+        if (aiInp) {
+          aiInp.value = `اشرح لي ولخّص الملاحظة دي ببساطة واعمل عليها 3 أسئلة للمراجعة:
+
+${note.text}`;
+          aiInp.focus();
+        }
+      }
+    });
+
+    // Voice dictation via Web Speech API
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null, listening = false;
+    micBtn?.addEventListener('click', () => {
+      if (!SpeechRec) {
+        alert('المتصفح ده مش بيدعم الإملاء الصوتي — جرّب Chrome على الموبايل.');
+        return;
+      }
+      if (listening && rec) { rec.stop(); return; }
+      rec = new SpeechRec();
+      rec.lang = 'ar-EG';
+      rec.continuous = true;
+      rec.interimResults = false;
+      rec.onstart = () => {
+        listening = true;
+        micBtn.classList.add('v6-mic-active');
+        micBtn.textContent = '⏹ إيقاف التسجيل...';
+      };
+      rec.onresult = (ev) => {
+        let added = '';
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) added += ev.results[i][0].transcript + ' ';
+        }
+        if (noteTxt && added.trim()) {
+          noteTxt.value = (noteTxt.value ? noteTxt.value + ' ' : '') + added.trim();
+        }
+      };
+      rec.onerror = () => {};
+      rec.onend = () => {
+        listening = false;
+        micBtn.classList.remove('v6-mic-active');
+        micBtn.textContent = '🎤 إملاء صوتي';
+      };
+      try { rec.start(); } catch {}
+    });
+
+    renderNotes();
   })();
   </script>
 
